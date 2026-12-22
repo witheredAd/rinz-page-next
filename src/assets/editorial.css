@@ -1,0 +1,299 @@
+/* Shared editorial toolkit styles — used by both Typst HTML output and MDX components */
+
+.mdx-lead {
+  margin: 0 0 2.25rem;
+  font-family: var(--wabi-serif);
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.85;
+  color: var(--vt-c-text-light-2);
+}
+
+.mdx-lead p {
+  margin: 0.65em 0;
+}
+.mdx-lead p:first-child { margin-top: 0; }
+.mdx-lead p:last-child { margin-bottom: 0; }
+
+@media (prefers-color-scheme: dark) {
+  .mdx-lead {
+    color: var(--vt-c-text-dark-2);
+  }
+}
+
+/* Specs */
+.mdx-specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 1rem 1.25rem;
+  margin: 1.75rem 0 2.25rem;
+  padding: 1.1rem 1.3rem;
+  border-radius: 10px;
+  background-color: var(--color-background-soft);
+}
+
+.mdx-specs .spec-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.mdx-specs .spec-label {
+  font-family: var(--wabi-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wabi-ink-muted);
+}
+
+.mdx-specs .spec-value {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--color-heading);
+  word-break: break-word;
+}
+
+/* Figure */
+.mdx-figure {
+  margin: 2rem 0;
+  padding: 0;
+}
+
+.mdx-figure.is-wide,
+.mdx-gallery.is-wide,
+.mdx-compare.is-wide {
+  width: 100%;
+}
+
+@media (min-width: 920px) {
+  .mdx-figure.is-wide,
+  .mdx-gallery.is-wide,
+  .mdx-compare.is-wide {
+    width: calc(100% + 120px);
+    margin-left: -60px;
+  }
+}
+
+.mdx-figure .figure-frame,
+.mdx-gallery .cell-frame,
+.mdx-compare .side-frame {
+  overflow: hidden;
+  border-radius: 10px;
+  background-color: var(--color-background-soft);
+}
+
+.mdx-gallery .cell-frame,
+.mdx-compare .side-frame {
+  border-radius: 8px;
+}
+
+.mdx-figure .figure-frame img,
+.mdx-gallery .cell-frame img,
+.mdx-compare .side-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+}
+
+.mdx-figure .figure-caption,
+.mdx-gallery .gallery-caption,
+.mdx-compare .compare-caption {
+  margin-top: 0.75rem;
+  text-align: center;
+  font-family: var(--wabi-serif);
+  font-style: italic;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--wabi-ink-muted);
+}
+
+/* Gallery */
+.mdx-gallery {
+  margin: 2rem 0;
+  padding: 0;
+}
+
+.mdx-gallery .gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .mdx-gallery .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mdx-gallery .gallery-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.mdx-gallery .cell-caption {
+  font-size: 0.78rem;
+  color: var(--wabi-ink-muted);
+  text-align: center;
+}
+
+/* Compare */
+.mdx-compare {
+  margin: 2rem 0;
+  padding: 0;
+}
+
+.mdx-compare .compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .mdx-compare .compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mdx-compare .compare-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.mdx-compare .side-label {
+  font-family: var(--wabi-mono);
+  font-size: 0.74rem;
+  color: var(--wabi-ink-muted);
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+/* Aside */
+.mdx-aside {
+  margin: 1.65rem 0;
+  padding: 0.15rem 0 0.15rem 1.15rem;
+  border-left: 1.5px solid var(--color-border-hover);
+  color: var(--vt-c-text-light-2);
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+@media (prefers-color-scheme: dark) {
+  .mdx-aside {
+    color: var(--vt-c-text-dark-2);
+  }
+}
+
+.mdx-aside .aside-label {
+  display: inline-block;
+  margin-bottom: 0.3rem;
+  font-family: var(--wabi-serif);
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--wabi-ink-muted);
+}
+
+.mdx-aside .aside-body p {
+  margin: 0.45em 0;
+}
+.mdx-aside .aside-body p:first-child { margin-top: 0; }
+.mdx-aside .aside-body p:last-child { margin-bottom: 0; }
+
+/* RepoCard */
+.mdx-repo {
+  display: block;
+  margin: 0.65rem 0;
+  padding: 0.95rem 1.15rem;
+  border-radius: 9px;
+  background-color: var(--color-background-soft);
+  text-decoration: none;
+  color: var(--color-heading);
+  transition: background-color 0.2s ease;
+}
+
+.mdx-repo:hover {
+  background-color: var(--color-background-mute);
+}
+
+.mdx-repo:hover .repo-arrow {
+  transform: translate(2px, -2px);
+  color: var(--color-heading);
+}
+
+.mdx-repo .repo-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mdx-repo .repo-name {
+  font-family: var(--wabi-mono);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--color-heading);
+}
+
+.mdx-repo .repo-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.mdx-repo .repo-tag {
+  font-family: var(--wabi-mono);
+  font-size: 0.72rem;
+  color: var(--wabi-ink-muted);
+}
+
+.mdx-repo .repo-arrow {
+  font-size: 0.85rem;
+  color: var(--wabi-ink-muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.mdx-repo .repo-desc {
+  margin: 0.35rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--vt-c-text-light-2);
+}
+
+@media (prefers-color-scheme: dark) {
+  .mdx-repo .repo-desc {
+    color: var(--vt-c-text-dark-2);
+  }
+}
+
+/* Divider */
+.mdx-divider {
+  display: flex;
+  justify-content: center;
+  gap: 0.9rem;
+  margin: 2.75rem 0;
+  font-family: var(--wabi-serif);
+  font-size: 1rem;
+  color: var(--wabi-ink-muted);
+  opacity: 0.65;
+  user-select: none;
+}
+
+/* Inline SVG Frame for Typst diagrams */
+.typst-frame {
+  display: flex;
+  justify-content: center;
+  margin: 1.75rem 0;
+  overflow-x: auto;
+}
+
+.typst-frame svg {
+  max-width: 100%;
+  height: auto;
+}

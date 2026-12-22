@@ -52,6 +52,11 @@ export default function remarkWikiImage(options: Options = {}) {
         continue
       }
 
+      files.filter(f => f.endsWith('.typ')).forEach(file => {
+        const noteName = file.slice(0, -4)
+        noteMap.set(noteName, { folder: dir, file })
+      })
+
       files.filter(f => f.endsWith('.mdx')).forEach(file => {
         const noteName = file.slice(0, -4)
         noteMap.set(noteName, { folder: dir, file })

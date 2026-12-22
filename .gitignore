@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 .DS_Store
+.astro
 dist
 dist-ssr
 coverage

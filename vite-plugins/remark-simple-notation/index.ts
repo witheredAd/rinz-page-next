@@ -8,9 +8,10 @@ export default function remarkSimpleNotation() {
 
     // ==text== → <mark>
     apply(tree, '==', (children) => ({
-      type: 'mdxJsxTextElement',
-      name: 'mark',
-      attributes: [],
+      type: 'mark',
+      data: {
+        hName: 'mark',
+      },
       children,
     }))
   }

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HomeApp from '@/components/HomeApp.vue';
+import { getAllNotes } from '@/lib/notes';
+
+const notes = await getAllNotes();
+const homeNotes = notes.map((n) => ({
+  path: n.path,
+  folder: n.folder,
+  fileName: n.fileName,
+  meta: n.meta,
+}));
+---
+
+<BaseLayout isHome={true}>
+  <HomeApp notes={homeNotes} client:load />
+</BaseLayout>

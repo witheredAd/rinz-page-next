@@ -1,0 +1,61 @@
+---
+import 'rehype-callouts/theme/obsidian';
+import '@wooorm/starry-night/style/tritanopia';
+import '@/assets/main.css';
+import '@/assets/editorial.css';
+
+import NavBar from '@/components/NavBar.astro';
+import Footer from '@/components/Footer.astro';
+import { serverConfig } from '@/config/server';
+
+interface Props {
+  title?: string;
+  description?: string;
+  isHome?: boolean;
+  loadMath?: boolean;
+}
+
+const {
+  title,
+  description = serverConfig.slogan,
+  isHome = false,
+  loadMath = false,
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${serverConfig.name}` : serverConfig.name;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={isHome ? 'website' : 'article'} />
+    {loadMath && (
+      <>
+        <link rel="stylesheet" href="/assets/fonts/mathfonts.css" />
+        <link rel="stylesheet" href="/assets/mathyml.css" />
+      </>
+    )}
+  </head>
+  <body>
+    <div id="app">
+      <NavBar isHome={isHome} currentPath={Astro.url.pathname} />
+      <main class:list={['main-content', { 'is-home': isHome }]}>
+        <slot />
+      </main>
+      <Footer />
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  .main-content.is-home {
+    padding-top: 0;
+  }
+</style>

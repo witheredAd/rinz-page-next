@@ -1,0 +1,307 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAllNotes, type NoteEntry } from '@/lib/notes';
+import { compileTypstFile } from '@/lib/typst';
+import { mdxComponents } from '@/components/mdx';
+
+export async function getStaticPaths() {
+  const notes = await getAllNotes();
+  return notes.map((note) => ({
+    params: {
+      folder: note.folder,
+      note: note.fileName,
+    },
+    props: { note },
+  }));
+}
+
+interface Props {
+  note: NoteEntry;
+}
+
+const { note } = Astro.props;
+const mdModules = import.meta.glob('../../../notes/**/*.{md,mdx}');
+
+let typstHtml = '';
+let MdContent: any = null;
+
+if (note.kind === 'typ') {
+  const compiled = await compileTypstFile(note.absPath);
+  typstHtml = compiled.html;
+} else {
+  const targetKey = `../../../notes/${note.folder}/${note.fileName}`;
+  const loader = mdModules[targetKey];
+  if (!loader) {
+    throw new Error(`Note module not found: ${targetKey}`);
+  }
+  const mod = (await loader()) as any;
+  MdContent = mod.default || mod.Content;
+}
+
+const noteTag = note.meta.SpecTag || note.folder;
+const formattedDate = note.meta.date ? note.meta.date.replace(/\//g, '.') : '';
+---
+
+<BaseLayout
+  title={note.meta.title}
+  description={note.meta.desc}
+  isHome={false}
+  loadMath={true}
+>
+  <article class="note-page">
+    <header class="note-header">
+      <div class="note-topbar">
+        <a href="/" class="back-link">
+          <span class="back-arrow" aria-hidden="true">←</span>
+          <span>Index</span>
+        </a>
+
+        <div class="note-meta">
+          <span>{noteTag}</span>
+          {formattedDate && <span class="meta-sep" aria-hidden="true">·</span>}
+          {formattedDate && <time class="meta-date">{formattedDate}</time>}
+        </div>
+      </div>
+
+      <h1 class="note-title">{note.meta.title}</h1>
+    </header>
+
+    <div class="note-prose">
+      {note.kind === 'typ' ? (
+        <Fragment set:html={typstHtml} />
+      ) : (
+        <MdContent components={mdxComponents} />
+      )}
+    </div>
+
+    <footer class="note-footer">
+      <a href="/" class="footer-link">← Index</a>
+      <button type="button" class="top-btn" id="scroll-top-btn">Top ↑</button>
+    </footer>
+  </article>
+</BaseLayout>
+
+<script>
+  const btn = document.getElementById('scroll-top-btn');
+  btn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+
+<style lang="scss">
+  .note-page {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 3.5rem 1.75rem 5.5rem;
+
+    @media (max-width: 640px) {
+      padding: 2rem 1.25rem 3.5rem;
+    }
+  }
+
+  .note-header {
+    margin-bottom: 2.75rem;
+  }
+
+  .note-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 1.85rem;
+    font-size: 0.8rem;
+    color: var(--wabi-ink-muted);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--wabi-ink-muted);
+    text-decoration: none;
+    font-family: var(--wabi-serif);
+    font-style: italic;
+    font-size: 0.9rem;
+    transition: color 0.2s ease;
+
+    .back-arrow {
+      font-style: normal;
+      display: inline-block;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &:hover {
+      color: var(--color-heading);
+
+      .back-arrow {
+        transform: translateX(-3px);
+      }
+    }
+  }
+
+  .note-meta {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .meta-sep {
+    opacity: 0.4;
+  }
+
+  .meta-date {
+    font-family: var(--wabi-mono);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .note-title {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: -0.025em;
+    color: var(--color-heading);
+
+    @media (max-width: 640px) {
+      font-size: 1.5rem;
+    }
+  }
+
+  /* 正文排版：极净无硬框 + 清晰层次（兼容 Markdown/MDX 与 Typst HTML） */
+  .note-prose {
+    font-size: 0.97rem;
+    line-height: 1.86;
+    color: var(--color-text);
+    word-break: break-word;
+
+    :global(h1),
+    :global(h2),
+    :global(h3),
+    :global(h4) {
+      font-weight: 600;
+      color: var(--color-heading);
+      letter-spacing: -0.02em;
+    }
+
+    :global(h1) {
+      font-size: 1.55rem;
+      line-height: 1.38;
+      margin: 2.8rem 0 1rem;
+    }
+
+    :global(h2) {
+      font-size: 1.26rem;
+      line-height: 1.42;
+      margin: 2.75rem 0 0.9rem;
+    }
+
+    :global(h3) {
+      font-size: 1.05rem;
+      line-height: 1.48;
+      margin: 2rem 0 0.65rem;
+    }
+
+    :global(h4) {
+      font-size: 0.95rem;
+      margin: 1.5rem 0 0.45rem;
+    }
+
+    :global(p) {
+      margin: 1.15em 0;
+    }
+
+    :global(strong) {
+      font-weight: 600;
+      color: var(--color-heading);
+    }
+
+    :global(em) {
+      font-family: var(--wabi-serif);
+      font-style: italic;
+    }
+
+    :global(ul),
+    :global(ol) {
+      padding-left: 1.4rem;
+      margin: 1.1rem 0;
+    }
+
+    :global(li) {
+      margin: 0.45rem 0;
+
+      &::marker {
+        color: var(--wabi-ink-muted);
+      }
+    }
+
+    :global(img) {
+      display: block;
+      margin: 1.85rem auto;
+      border-radius: 8px;
+    }
+
+    :global(table) {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.75rem 0;
+      font-size: 0.89rem;
+    }
+
+    :global(th),
+    :global(td) {
+      padding: 0.6rem 0.8rem;
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+    }
+
+    :global(th) {
+      font-weight: 500;
+      color: var(--color-heading);
+      border-bottom-color: var(--color-border-hover);
+    }
+
+    :global(svg.typst-doc) {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+
+  .note-footer {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 4.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    font-family: var(--wabi-serif);
+    font-style: italic;
+    font-size: 0.88rem;
+  }
+
+  .footer-link {
+    color: var(--wabi-ink-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--color-heading);
+    }
+  }
+
+  .top-btn {
+    padding: 0.2rem 0;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-style: inherit;
+    font-size: inherit;
+    color: var(--wabi-ink-muted);
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--color-heading);
+    }
+  }
+</style>

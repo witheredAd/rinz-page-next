@@ -1,11 +1,12 @@
 {
-  "files": [],
-  "references": [
-    {
-      "path": "./tsconfig.node.json"
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
     },
-    {
-      "path": "./tsconfig.app.json"
-    }
-  ]
+    "jsx": "preserve"
+  },
+  "include": [".astro/types.d.ts", "src/**/*", "vite-plugins/**/*"],
+  "exclude": ["dist", "node_modules", "vite-plugins/rehype-typst-content"]
 }

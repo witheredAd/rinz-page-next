@@ -1,6 +1,7 @@
 ---
 Published: 'True'
 SpecTag: DevNotes
+date: '2025/11/25'
 desc: >-
   TODO:Add Dynamic Loading / Pagination (Mansory-like) with dev node script or
   vite pluginWon't it be
@@ -25,20 +26,6 @@ TODO:
    Or can you? Maybe try route guard when route fail?
 
     -- 2024/11/28
-
-import {ref, defineComponent} from 'vue'
-import NoteView from '../../views/NoteView.vue'
-
-export const TryDynamicRoutingComponent = defineComponent(() => {
-   const tryRoutePath = ref('ArchLinux.mdx')
-   return () => (
-   <>
-      <input value={tryRoutePath.value} onChange={(e) => tryRoutePath.value = e.target.value} />
-      当前路由：{tryRoutePath.value}
-      <NoteView noteName={tryRoutePath.value} />
-   </>
-   )
-})
 
  - 今天解决了动态路由问题，好耶！
 
@@ -72,9 +59,7 @@ export const TryDynamicRoutingComponent = defineComponent(() => {
    </template>
    ```
 
-   可以在此处尝试一下动态路由：
-
-   <TryDynamicRoutingComponent />
+   *(注：迁移至 Astro 静态生成后，原有客户端动态路由演示已由构建期真静态 HTML 替代。)*
 
     -- 2025/01/23
 
