@@ -4,10 +4,23 @@
 #import mathyml.prelude:*
 
 #let _resolve-web-img(src) = {
-  if src.starts-with("http://") or src.starts-with("https://") or src.starts-with("/") {
+  if src.starts-with("http://") or src.starts-with("https://") {
+    src
+  } else if src.starts-with("/public/") {
+    src.slice(7)
+  } else if src.starts-with("/") {
     src
   } else {
     "/images/" + src
+  }
+}
+
+#let _img-web-src(img) = {
+  let s = img.fields().at("source", default: none)
+  if type(s) == str {
+    _resolve-web-img(s)
+  } else {
+    none
   }
 }
 
@@ -20,6 +33,17 @@
 }
 
 #let _is-remote(src) = src.starts-with("http://") or src.starts-with("https://")
+
+#let _sans-font = ("Inter", "Source Han Sans SC", "Hiragino Sans GB")
+#let _serif-font = ("Georgia", "Source Han Serif SC", "Songti SC")
+#let _mono-font = ("SF Mono", "Menlo", "Source Han Sans SC")
+
+#let _cjk-faux-italic(body) = {
+  show regex("[\u{4e00}-\u{9fff}\u{3000}-\u{303f}\u{ff00}-\u{ffef}][，。、；：！？）》」】”’]?"): it => box(
+    skew(ax: -12deg, it),
+  )
+  body
+}
 
 /// 文章模板：注入 <post-meta> 元信息并自动开启 HTML 下的 MathML 公式渲染
 #let post(
@@ -41,22 +65,122 @@
   context if target() == "html" {
     show math.equation: to-mathml
     show strike: it => html.elem("del", it.body)
+    show image: it => {
+      let web = _img-web-src(it)
+      if web != none {
+        let alt-text = it.fields().at("alt", default: "")
+        html.elem("figure", attrs: (class: "mdx-figure"))[
+          #html.elem("div", attrs: (class: "figure-frame"))[
+            #html.elem("img", attrs: (
+              src: web,
+              alt: if alt-text != none { alt-text } else { "" },
+              loading: "lazy",
+            ))
+          ]
+        ]
+      } else {
+        it
+      }
+    }
+    show figure: it => {
+      if it.body.func() == image {
+        let web = _img-web-src(it.body)
+        if web != none {
+          let alt-text = it.body.fields().at("alt", default: "")
+          html.elem("figure", attrs: (class: "mdx-figure"))[
+            #html.elem("div", attrs: (class: "figure-frame"))[
+              #html.elem("img", attrs: (
+                src: web,
+                alt: if alt-text != none { alt-text } else { "" },
+                loading: "lazy",
+              ))
+            ]
+            #if it.caption != none {
+              html.elem("figcaption", attrs: (class: "figure-caption"), it.caption.body)
+            }
+          ]
+        } else {
+          it
+        }
+      } else {
+        it
+      }
+    }
     body
   } else {
-    set page(margin: (x: 2.2cm, y: 2.2cm))
-    set text(font: ("Inter", "PingFang SC", "Noto Sans CJK SC"), size: 10.5pt, fill: rgb("#16181c"))
-    set par(leading: 0.85em, spacing: 1.15em)
+    set page(margin: (x: 2.3cm, y: 2.1cm))
+    set text(
+      font: _sans-font,
+      lang: "zh",
+      region: "cn",
+      size: 10.5pt,
+      fill: rgb("#2c3138"),
+    )
+    set par(leading: 0.9em, spacing: 1.25em)
+    show heading.where(level: 1): it => block(above: 1.9em, below: 0.75em, text(
+      font: _sans-font,
+      size: 15.5pt,
+      weight: "bold",
+      tracking: -0.015em,
+      fill: rgb("#16181c"),
+      it.body,
+    ))
+    show heading.where(level: 2): it => block(above: 1.85em, below: 0.7em, text(
+      font: _sans-font,
+      size: 13.5pt,
+      weight: "bold",
+      tracking: -0.01em,
+      fill: rgb("#16181c"),
+      it.body,
+    ))
+    show heading.where(level: 3): it => block(above: 1.45em, below: 0.5em, text(
+      font: _sans-font,
+      size: 11pt,
+      weight: "semibold",
+      fill: rgb("#16181c"),
+      it.body,
+    ))
+    show raw: set text(font: _mono-font)
+    show raw.where(block: false): it => box(
+      fill: rgb("#f2f4f7"),
+      inset: (x: 4pt, y: 0pt),
+      outset: (y: 2.5pt),
+      radius: 3.5pt,
+      text(size: 8.8pt, fill: rgb("#2c3a4b"), it),
+    )
+    show raw.where(block: true): it => block(
+      width: 100%,
+      fill: rgb("#f7f8fa"),
+      inset: 12pt,
+      radius: 7pt,
+      text(size: 8.8pt, fill: rgb("#2c3138"), it),
+    )
+    show link: it => underline(
+      stroke: 0.65pt + rgb("#16181c3d"),
+      offset: 2.8pt,
+      text(fill: rgb("#16181c"), it),
+    )
+    show figure.caption: it => align(
+      center,
+      _cjk-faux-italic(text(font: _serif-font, style: "italic", size: 8.8pt, fill: rgb("#8b939d"))[#it.body]),
+    )
     if title != none {
-      block(below: 1.2em)[
+      block(below: 1.65em)[
         #if date != none or tag != none {
-          text(size: 8.5pt, fill: rgb("#8b939d"))[
-            #if tag != none { tag }
-            #if tag != none and date != none { " · " }
-            #if date != none { date }
-          ]
-          v(0.3em)
+          grid(
+            columns: (auto, 1fr),
+            align: (left, right),
+            text(font: _serif-font, style: "italic", size: 9pt, fill: rgb("#8b939d"))[← Index],
+            text(font: _mono-font, size: 8.2pt, fill: rgb("#8b939d"))[
+              #if tag != none { tag }
+              #if tag != none and date != none { " · " }
+              #if date != none { date.replace("/", ".") }
+            ],
+          )
+          v(1.1em)
         }
-        #text(size: 18pt, weight: "semibold")[#title]
+        #set par(leading: 0.55em)
+        #text(font: _sans-font, size: 21pt, weight: "bold", tracking: -0.02em, fill: rgb("#16181c"))[#title]
       ]
     }
     body
@@ -68,9 +192,10 @@
   if target() == "html" {
     html.elem("div", attrs: (class: "mdx-lead"), body)
   } else {
-    block(below: 1.4em)[
-      #set text(style: "italic", fill: rgb("#586069"), size: 11pt)
-      #body
+    block(below: 1.8em)[
+      #set text(font: _serif-font, style: "italic", weight: "light", fill: rgb("#586069"), size: 11pt)
+      #set par(leading: 1.0em)
+      #_cjk-faux-italic(body)
     ]
   }
 }
@@ -91,16 +216,19 @@
     block(
       width: 100%,
       fill: rgb("#f7f8fa"),
-      radius: 6pt,
-      inset: 10pt,
-      below: 1.2em,
+      radius: 8pt,
+      inset: (x: 15pt, y: 13pt),
+      above: 1.3em,
+      below: 1.8em,
     )[
       #grid(
         columns: (1fr,) * calc.min(items.len(), 4),
-        gutter: 10pt,
-        ..items.map(((k, v)) => [
-          #text(size: 7.5pt, fill: rgb("#8b939d"), upper(k)) \
-          #text(size: 9.5pt, weight: "medium")[#v]
+        gutter: 12pt,
+        ..items.map(((k, val)) => [
+          #set par(leading: 0.72em)
+          #text(font: _mono-font, size: 7.2pt, tracking: 0.05em, fill: rgb("#8b939d"), upper(k))
+          #v(0.25em)
+          #text(size: 9.2pt, weight: "medium", fill: rgb("#16181c"))[#val]
         ]),
       )
     ]
@@ -131,7 +259,7 @@
       } else {
         image(_resolve-local-img(src), width: 100%)
       },
-      caption: if caption != none { text(size: 8.5pt, style: "italic", fill: rgb("#8b939d"))[#caption] } else { none },
+      caption: if caption != none { [#caption] } else { none },
     )
   }
 }
@@ -192,7 +320,7 @@
           #if right-label != none { align(center, text(size: 8pt, fill: rgb("#8b939d"))[#right-label]) }
         ],
       ),
-      caption: if caption != none { text(size: 8.5pt, style: "italic", fill: rgb("#8b939d"))[#caption] } else { none },
+      caption: if caption != none { [#caption] } else { none },
     )
   }
 }
@@ -243,7 +371,7 @@
           #if item.caption != none { align(center, text(size: 8pt, fill: rgb("#8b939d"))[#item.caption]) }
         ]),
       ),
-      caption: if caption != none { text(size: 8.5pt, style: "italic", fill: rgb("#8b939d"))[#caption] } else { none },
+      caption: if caption != none { [#caption] } else { none },
     )
   }
 }
@@ -268,11 +396,11 @@
       below: 1em,
     )[
       #if label != none {
-        text(size: 8.5pt, style: "italic", fill: rgb("#8b939d"))[#label]
+        _cjk-faux-italic(text(font: _serif-font, style: "italic", size: 8.8pt, fill: rgb("#8b939d"))[#label])
         linebreak()
       }
-      #set text(size: 9.5pt, fill: rgb("#586069"))
-      #body
+      #set text(font: _serif-font, style: "italic", weight: "light", size: 9.8pt, fill: rgb("#586069"))
+      #_cjk-faux-italic(body)
     ]
   }
 }
@@ -332,12 +460,12 @@
       width: 100%,
       fill: rgb("#f7f8fa"),
       radius: 6pt,
-      inset: 9pt,
-      below: 0.6em,
+      inset: 10pt,
+      below: 0.65em,
     )[
-      #link(href)[*#name*]
-      #if tag != none { h(1fr); text(size: 8pt, fill: rgb("#8b939d"))[#tag] }
-      #if desc != none { linebreak(); text(size: 9pt, fill: rgb("#586069"))[#desc] }
+      #link(href)[#text(font: _mono-font, size: 9.5pt, weight: "semibold", fill: rgb("#16181c"))[#name]]
+      #if tag != none { h(1fr); text(font: _mono-font, size: 8pt, fill: rgb("#8b939d"))[#tag] }
+      #if desc != none { linebreak(); v(0.2em); text(size: 9pt, fill: rgb("#586069"))[#desc] }
     ]
   }
 }

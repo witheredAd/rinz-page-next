@@ -1,0 +1,11 @@
+{
+  "typst": {
+    "root": ".",
+    "imageFolder": "${root}/public/images",
+    "imageName": "img-${date}"
+  },
+  "markdown": {
+    "imageFolder": "${root}/public/images",
+    "imageName": "img-${date}"
+  }
+}
