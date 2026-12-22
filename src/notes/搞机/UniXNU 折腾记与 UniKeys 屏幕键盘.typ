@@ -18,11 +18,11 @@
   SideProject: "UniKeys · AppKit / IOHIDManager",
 )
 
-== 把 6S Pro 上的 macOS 修到能日常用
+= 把 6S Pro 上的 macOS 修到能日常用
 
 刚刷上 #link("https://github.com/UniXNU/UniXNU-sheng")[UniXNU-sheng] 的时候，系统虽然已经能点亮进桌面，Adreno 740 的 Metal GPU 加速也跑起来了，但真拿来当主力平板用，各种细节坑还是挺多的。十一月到十二月这段时间断断续续修了不少，挑几个印象比较深的记一下：
 
-=== 1. 磁吸键盘 8 分钟断联：QTEE + UFS RPMB 鉴权
+== 1. 磁吸键盘 8 分钟断联：QTEE + UFS RPMB 鉴权
 
 最开始最离谱的坑是官方磁吸键盘（Nanosic `WN8030` + `WN8012`）插上去能正常打字，但过大概七八分钟就突然彻底失灵，I2C 还在、加速度计和心跳保活也在，就是死活不上报按键 HID 了。
 
@@ -30,7 +30,7 @@
 
 最后在 #link("https://github.com/UniXNU/ShengUfs/pull/13")[ShengUfs\#13] 补了 UFS descriptor 读取和 RPMB W-LUN 的 SCSI hook，再配合 #link("https://github.com/UniXNU/UniXNU-sheng/pull/145")[UniXNU-sheng\#145] 走 QTEE `devauth` 完成鉴权，键盘终于不会用到一半罢工了。
 
-=== 2. 亮度调节、电池电量、蓝牙与账户体系
+== 2. 亮度调节、电池电量、蓝牙与账户体系
 
 这几块之前也有不少小毛病，顺手一起清了：
 
@@ -39,7 +39,7 @@
 - *KeyStore 与代码签名*：去掉了 macOS 上不该开的 iOS-only 全局 CS 强校验，补齐 `AppleCredentialManager` 和 per-user AKS 语义（#link("https://github.com/UniXNU/UniXNU/pull/317")[UniXNU\#317]、#link("https://github.com/UniXNU/UniXNU/pull/318")[UniXNU\#318]、#link("https://github.com/UniXNU/AppleKeyStoreState/pull/2")[AppleKeyStoreState\#2]）。
 - *蓝牙*：对齐了 macOS Type 0 的 BLE 4.1–5.1 事件掩码（#link("https://github.com/UniXNU/QcaBluetooth/pull/6")[QcaBluetooth\#6]），后面还补了休眠静默状态下响应电源请求的修复（#link("https://github.com/UniXNU/UniXNU-sheng/pull/260")[UniXNU-sheng\#260]）。
 
-=== 3. 校园网 802.1X、AWDL/AirDrop 和 AV1 硬解
+== 3. 校园网 802.1X、AWDL/AirDrop 和 AV1 硬解
 
 这周（12 月 20 日前后）又集中把日常刚需的三大块往前推了一步：
 
@@ -49,7 +49,7 @@
 
 #divider()
 
-== UniKeys：脱离磁吸键盘之后的最后一块拼图
+= UniKeys：脱离磁吸键盘之后的最后一块拼图
 
 驱动修得七七八八之后，很快遇到一个很现实的问题：把磁吸键盘摘下来拿平板纯触控用的时候，macOS 自带的辅助功能键盘实在太难用了——单点、没多指、没候选词、还会抢焦点。
 
@@ -70,7 +70,7 @@
   wide: true,
 )
 
-=== 几个实现起来比较有意思的点
+== 几个实现起来比较有意思的点
 
 + *10 指原生 HID 多点触控引擎*：直接通过 `IOHIDManager` 读触控屏的原始多点上报（同时兼容标准 HID Digitizer 和 UniXNU 的紧凑 10 指 Report ID 3 快速路径），再配合配对的 `CGEventTap` 抑制系统把触控转成鼠标点击。这样双指快打、按住 `Shift` / `Cmd` 组合键都能稳稳触发，也不会把正在组字的中文输入法打断。
 + *事件驱动的实时 IME 候选词栏*：这部分折腾得最久。macOS 26/27 的原生输入法（`SCIM`、`TCIM` 等）候选窗改成了基于 `NSRemoteView` 的远程渲染，查 `AXWindows` 直接是空的。最后改成了纯用户态直接用 `AXObserver` 订阅 `IMKUICandidateListView` 的 `AXLayoutChanged` 和 `AXSelectedChildrenChanged` 事件，把候选词同步拉到 UniKeys 顶部做成大按钮，点一下直接走 `kAXPressAction` 上屏，同时保留了第三方 IMK 输入法（比如鼠须管）的回退路径。

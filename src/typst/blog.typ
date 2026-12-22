@@ -306,24 +306,26 @@
 #let repo(name, url: none, desc: none, tag: none) = context {
   let href = if url != none { url } else { "https://github.com/" + name }
   if target() == "html" {
-    html.elem("a", attrs: (
-      class: "mdx-repo",
-      href: href,
-      target: "_blank",
-      rel: "noopener noreferrer",
-    ))[
-      #html.elem("div", attrs: (class: "repo-top"))[
-        #html.elem("span", attrs: (class: "repo-name"), name)
-        #html.elem("span", attrs: (class: "repo-right"))[
-          #if tag != none {
-            html.elem("span", attrs: (class: "repo-tag"), tag)
-          }
-          #html.elem("span", attrs: (class: "repo-arrow"), "↗")
+    html.elem("div", attrs: (class: "mdx-repo-wrap"))[
+      #html.elem("a", attrs: (
+        class: "mdx-repo",
+        href: href,
+        target: "_blank",
+        rel: "noopener noreferrer",
+      ))[
+        #html.elem("div", attrs: (class: "repo-top"))[
+          #html.elem("span", attrs: (class: "repo-name"), name)
+          #html.elem("span", attrs: (class: "repo-right"))[
+            #if tag != none {
+              html.elem("span", attrs: (class: "repo-tag"), tag)
+            }
+            #html.elem("span", attrs: (class: "repo-arrow"), "↗")
+          ]
         ]
+        #if desc != none {
+          html.elem("div", attrs: (class: "repo-desc"), desc)
+        }
       ]
-      #if desc != none {
-        html.elem("p", attrs: (class: "repo-desc"), desc)
-      }
     ]
   } else {
     block(

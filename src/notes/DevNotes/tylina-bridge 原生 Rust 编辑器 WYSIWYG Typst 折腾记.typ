@@ -18,9 +18,9 @@
   Host2: "Stencil Tern · stencil-gfx (GPU)",
 )
 
-== 先看效果
+= 先看效果
 
-=== Winc（`cpui-render` CPU 光栅化 + 无焦点内联源码透镜）
+== Winc（`cpui-render` CPU 光栅化 + 无焦点内联源码透镜）
 
 #fig(
   "tylina-winc-wysiwyg.png",
@@ -30,7 +30,7 @@
 
 Winc 这边做了 WYSIWYG / Split / Source 三种模式切换。比较舒服的一点是加了个 *Focusless Inline Source Lens*：光标点到行内公式、块级公式或者 `#set` / `#let` 指令上时，直接在对应位置上方浮出源码条（比如图里的 `#set page(margin: 2cm)`），但不会打断当前的编辑焦点，改完直接实时重排。
 
-=== Stencil Tern（`stencil-gfx` GPU 合成）
+== Stencil Tern（`stencil-gfx` GPU 合成）
 
 #fig(
   "tylina-tern-wysiwyg.png",
@@ -42,7 +42,7 @@ Tern 本身是带工作区和终端的 GPU 渲染终端/编辑器，接进去之
 
 #divider()
 
-== `tylina-bridge` 的设计思路
+= `tylina-bridge` 的设计思路
 
 最开始在 Tern 里先糊了一版原型，写着写着发现 Winc 也想要一套，而两边的 UI 底座完全不一样：
 
@@ -57,7 +57,7 @@ Tern 本身是带工作区和终端的 GPU 渲染终端/编辑器，接进去之
 - *统一左上角坐标系*：`tylina-tinymist` 返回的光标、选区、IME preedit 框和元素包围盒是底对齐坐标，`tylina-bridge` 统一换算成标准的左上角 Typst pt 矩形，宿主拿过去乘一下缩放比就能画。
 - *合并突发请求的 Worker 线程*：快速打字或者中文输入法疯狂吐 preedit 的时候，后台 worker 会把积压请求折叠，只编译和光栅化最新一版，防止渲染队列雪崩。
 
-== 几个踩出来的细节
+= 几个踩出来的细节
 
 做 WYSIWYG 编辑器，最折磨人的往往不是“把页面画出来”，而是“光标、输入法和源码透镜别打架”：
 
