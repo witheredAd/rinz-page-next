@@ -1,5 +1,5 @@
-import './assets/main.css'
 import 'rehype-callouts/theme/obsidian'
+import './assets/main.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'

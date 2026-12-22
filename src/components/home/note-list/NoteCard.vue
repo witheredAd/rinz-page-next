@@ -1,163 +1,196 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import 'primeicons/primeicons.css';
 
-// 定义 Props
 const props = defineProps<{
   title: string;
   content: string;
-  url?: string;      // 可选，如果外部包裹了链接则不需要
-  specTag: string;   // 显示在标签上的文字
-  date?: string;     // 新增：日期
-  color?: string;    // 新增：主题色 (用于标签和图标)
-  icon?: string;     // 新增：背景图标 (PrimeIcons class)
-  clickable?: boolean; // 是否自身带有点击效果 (默认 true)
+  url?: string;
+  specTag: string;
+  date?: string;
+  color?: string;
+  index?: number;
 }>();
 
-// 处理没有描述的情况
-const hasContent = computed(() => props.content && props.content.trim().length > 0);
-const displayContent = computed(() => hasContent.value ? props.content : 'No description available.');
+const cleanContent = computed(() => {
+  if (!props.content) return '';
+  return props.content
+    .replace(/!\[\[[^\]]+\]\]/g, '')
+    .replace(/\[![a-zA-Z]+\]\s*/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+});
 
-// 计算主题色，给个默认值防止没传
-const themeColor = computed(() => props.color || 'var(--p-primary-color, #3B82F6)');
+const formattedDate = computed(() => {
+  if (!props.date) return '';
+  return props.date.replace(/\//g, '.');
+});
+
+const formattedIndex = computed(() => {
+  if (props.index === undefined) return '';
+  return String(props.index).padStart(2, '0');
+});
+
+const dotColor = computed(() => props.color || '#8c8377');
 </script>
 
 <template>
-  <component 
-    :is="url ? 'a' : 'div'" 
+  <component
+    :is="url ? 'a' : 'article'"
     :href="url"
-    class="note-card-enhanced"
-    :class="{ 'is-clickable': clickable !== false }"
-    :style="{ '--theme-color': themeColor }"
+    class="wabi-card"
+    :style="{ '--tone': dotColor }"
   >
-    
-    <div class="card-header">
-      <span class="category-pill">{{ specTag }}</span>
-      <span v-if="date" class="card-date">{{ date }}</span>
+    <div class="card-meta">
+      <span class="meta-left">
+        <span v-if="formattedIndex" class="card-index">{{ formattedIndex }}</span>
+        <span class="category-dot" aria-hidden="true"></span>
+        <span class="category-name">{{ specTag }}</span>
+      </span>
+      <time v-if="formattedDate" class="card-date">{{ formattedDate }}</time>
     </div>
 
-    <div class="card-body">
-      <h3 class="card-title">{{ title }}</h3>
-      <p 
-        class="card-desc" 
-        :class="{ 'no-desc': !hasContent }"
-      >
-        {{ displayContent }}
-      </p>
-    </div>
+    <h3 class="card-title">
+      <span class="title-text">{{ title }}</span>
+    </h3>
 
-    <i v-if="icon" :class="['bg-deco-icon', icon]"></i>
-    
+    <p v-if="cleanContent" class="card-desc">
+      {{ cleanContent }}
+    </p>
+    <p v-else class="card-desc is-empty">
+      暂无摘要
+    </p>
   </component>
 </template>
 
 <style lang="scss" scoped>
-.note-card-enhanced {
-  display: block; /* 确保 a 标签也是块级 */
-  position: relative; /* 为绝对定位的背景图标做参照 */
-  background-color: var(--color-background);
-  border: 1px solid var(--color-border); /* 精致的细边框 */
-  border-radius: 16px; /* 与 Spotlight 统一圆角 */
-  padding: 1.25rem;
-  text-decoration: none; /* 去除 a 标签下划线 */
-  color: var(--color-text);
-  overflow: hidden; /* 裁剪超出边界的背景图标 */
-  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03); /* 基础微弱阴影 */
+.wabi-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.65rem 0.75rem 1.85rem;
+  margin: 0 -0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 2px;
+  text-decoration: none;
+  color: var(--color-heading);
+  cursor: pointer;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease;
 
-  /* 只有在允许点击时才启用 Hover 效果 */
-  &.is-clickable {
-    cursor: pointer;
-    &:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08); /* 悬浮时加深阴影 */
-      border-color: transparent; /* 悬浮时隐藏边框，强调阴影 */
-      
-      /* hover 时让背景图标稍微清晰一点点，增加互动感 */
-      .bg-deco-icon {
-        opacity: 0.12;
-        transform: rotate(-10deg) scale(1.1);
-      }
+  &:hover {
+    background-color: var(--wabi-surface-hover);
+    border-bottom-color: var(--color-border-hover);
+
+    .title-text {
+      background-size: 100% 1px;
+    }
+
+    .category-dot {
+      opacity: 0.95;
+      transform: scale(1.18);
+    }
+
+    .card-date {
+      color: var(--color-heading);
     }
   }
 }
 
-/* --- Header 部分 --- */
-.card-header {
+.card-meta {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
-  position: relative;
-  z-index: 2; /* 确保文字在背景图标之上 */
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  color: var(--wabi-ink-muted);
 }
 
-.category-pill {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 8px;
-  /* 使用传入的主题色，背景淡化，文字深色 */
-  background-color: color-mix(in srgb, var(--theme-color) 15%, transparent);
-  color: var(--theme-color);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
+.meta-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.card-index {
+  font-family: var(--wabi-mono);
+  font-size: 0.72rem;
+  opacity: 0.55;
+}
+
+.category-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--tone);
+  opacity: 0.72;
+  flex-shrink: 0;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.category-name {
+  color: var(--color-text);
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .card-date {
-  font-size: 0.8rem;
-  opacity: 0.6;
-  font-family: monospace; /* 使用等宽字体增加科技感，和 Spotlight 呼应 */
-}
-
-/* --- Body 部分 --- */
-.card-body {
-  position: relative;
-  z-index: 2;
+  font-family: var(--wabi-mono);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+  transition: color 0.3s ease;
 }
 
 .card-title {
-  margin: 0 0 0.75rem 0;
-  font-size: 1.15rem;
-  font-weight: 700;
-  line-height: 1.3;
-  /* 限制标题最多 2 行 */
+  margin: 0 0 0.7rem;
+  font-family: var(--wabi-serif);
+  font-size: 1.14rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+  color: var(--color-heading);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
+.title-text {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  padding-bottom: 2px;
+  transition: background-size 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .card-desc {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  opacity: 0.8;
-  /* 限制描述最多 3 行 */
+  font-size: 0.875rem;
+  line-height: 1.78;
+  color: var(--vt-c-text-light-2);
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 
-  /* 没有描述时的样式 (斜体灰色) */
-  &.no-desc {
-    opacity: 0.5;
+  @media (prefers-color-scheme: dark) {
+    color: var(--vt-c-text-dark-2);
+    opacity: 0.76;
+  }
+
+  &.is-empty {
+    opacity: 0.45;
     font-style: italic;
   }
-}
-
-/* --- 背景装饰图标 --- */
-.bg-deco-icon {
-  position: absolute;
-  bottom: -15px;
-  right: -20px;
-  font-size: 7rem; /* 巨大 */
-  color: var(--theme-color);
-  opacity: 0.08; /* 极其透明 */
-  transform: rotate(-15deg);
-  pointer-events: none; /* 不响应鼠标事件 */
-  z-index: 1; /* 在最底层 */
-  transition: all 0.3s ease;
 }
 </style>

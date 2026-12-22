@@ -1,28 +1,23 @@
-/* color palette from <https://github.com/vuejs/theme> */
+/* Cold Literary-Geek Palette (Paco Coursey × Anthony Fu inspired) */
 :root {
   --vt-c-white: #ffffff;
-  --vt-c-white-soft: #f8f8f8;
-  --vt-c-white-mute: #f2f2f2;
+  --vt-c-white-soft: #f7f8fa;
+  --vt-c-white-mute: #f0f2f5;
 
-  --vt-c-black: #181818;
-  --vt-c-black-soft: #222222;
-  --vt-c-black-mute: #282828;
+  --vt-c-black: #0e0f11;
+  --vt-c-black-soft: #15171b;
+  --vt-c-black-mute: #1c1f24;
 
-  --vt-c-indigo: #2c3e50;
+  --vt-c-divider-light-1: rgba(15, 20, 28, 0.16);
+  --vt-c-divider-light-2: rgba(15, 20, 28, 0.07);
+  --vt-c-divider-dark-1: rgba(235, 240, 248, 0.18);
+  --vt-c-divider-dark-2: rgba(235, 240, 248, 0.08);
 
-  --vt-c-divider-light-1: rgba(60, 60, 60, 0.29);
-  --vt-c-divider-light-2: rgba(60, 60, 60, 0.12);
-  --vt-c-divider-dark-1: rgba(84, 84, 84, 0.65);
-  --vt-c-divider-dark-2: rgba(84, 84, 84, 0.48);
+  --vt-c-text-light-1: #16181c;
+  --vt-c-text-light-2: #586069;
+  --vt-c-text-dark-1: #eaedf1;
+  --vt-c-text-dark-2: #9ba3ae;
 
-  --vt-c-text-light-1: var(--vt-c-indigo);
-  --vt-c-text-light-2: rgba(60, 60, 60, 0.66);
-  --vt-c-text-dark-1: var(--vt-c-white);
-  --vt-c-text-dark-2: rgba(235, 235, 235, 0.64);
-}
-
-/* semantic color variables for this project */
-:root {
   --color-background: var(--vt-c-white);
   --color-background-soft: var(--vt-c-white-soft);
   --color-background-mute: var(--vt-c-white-mute);
@@ -31,9 +26,52 @@
   --color-border-hover: var(--vt-c-divider-light-1);
 
   --color-heading: var(--vt-c-text-light-1);
-  --color-text: var(--vt-c-text-light-1);
+  --color-text: #2c3138;
 
-  --section-gap: 160px;
+  --wabi-ink-muted: #8b939d;
+  --wabi-ink-faint: rgba(22, 24, 28, 0.06);
+  --wabi-math-ink: #0a0c0e;
+  --wabi-surface-hover: rgba(15, 23, 36, 0.032);
+  --wabi-link: #16181c;
+  --wabi-link-hover: #000000;
+  --wabi-link-underline: rgba(22, 24, 28, 0.24);
+  --wabi-mark: rgba(140, 174, 204, 0.22);
+  --wabi-code-bg: #f2f4f7;
+  --wabi-code-ink: #2c3a4b;
+  --wabi-blockquote-border: rgba(22, 24, 28, 0.16);
+  --wabi-nav-bg: rgba(255, 255, 255, 0.84);
+
+  --wabi-serif: 'Newsreader', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --wabi-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  /* 柔和无硬框 Callout 语义色（浅色） */
+  --callout-note-color-light: rgb(52, 102, 146);
+  --callout-info-color-light: rgb(52, 102, 146);
+  --callout-todo-color-light: rgb(52, 102, 146);
+  --callout-tip-color-light: rgb(42, 122, 110);
+  --callout-hint-color-light: rgb(42, 122, 110);
+  --callout-abstract-color-light: rgb(42, 122, 110);
+  --callout-summary-color-light: rgb(42, 122, 110);
+  --callout-tldr-color-light: rgb(42, 122, 110);
+  --callout-important-color-light: rgb(42, 122, 110);
+  --callout-success-color-light: rgb(54, 122, 78);
+  --callout-check-color-light: rgb(54, 122, 78);
+  --callout-done-color-light: rgb(54, 122, 78);
+  --callout-warning-color-light: rgb(166, 108, 42);
+  --callout-caution-color-light: rgb(166, 108, 42);
+  --callout-attention-color-light: rgb(166, 108, 42);
+  --callout-question-color-light: rgb(166, 108, 42);
+  --callout-help-color-light: rgb(166, 108, 42);
+  --callout-faq-color-light: rgb(166, 108, 42);
+  --callout-danger-color-light: rgb(172, 64, 70);
+  --callout-error-color-light: rgb(172, 64, 70);
+  --callout-bug-color-light: rgb(172, 64, 70);
+  --callout-failure-color-light: rgb(172, 64, 70);
+  --callout-fail-color-light: rgb(172, 64, 70);
+  --callout-missing-color-light: rgb(172, 64, 70);
+  --callout-example-color-light: rgb(98, 84, 152);
+  --callout-quote-color-light: rgb(98, 106, 116);
+  --callout-cite-color-light: rgb(98, 106, 116);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -46,34 +84,68 @@
     --color-border-hover: var(--vt-c-divider-dark-1);
 
     --color-heading: var(--vt-c-text-dark-1);
-    --color-text: var(--vt-c-text-dark-2);
+    --color-text: #c9d0d9;
+
+    --wabi-ink-muted: #6c7480;
+    --wabi-ink-faint: rgba(235, 240, 248, 0.055);
+    --wabi-math-ink: #f5f7fa;
+    --wabi-surface-hover: rgba(235, 240, 248, 0.036);
+    --wabi-link: #eaedf1;
+    --wabi-link-hover: #ffffff;
+    --wabi-link-underline: rgba(234, 237, 241, 0.28);
+    --wabi-mark: rgba(126, 174, 214, 0.2);
+    --wabi-code-bg: #181b20;
+    --wabi-code-ink: #b9c8d8;
+    --wabi-blockquote-border: rgba(235, 240, 248, 0.16);
+    --wabi-nav-bg: rgba(14, 15, 17, 0.82);
+
+    /* 柔和无硬框 Callout 语义色（暗色） */
+    --callout-note-color-dark: rgb(120, 176, 218);
+    --callout-info-color-dark: rgb(120, 176, 218);
+    --callout-todo-color-dark: rgb(120, 176, 218);
+    --callout-tip-color-dark: rgb(108, 192, 178);
+    --callout-hint-color-dark: rgb(108, 192, 178);
+    --callout-abstract-color-dark: rgb(108, 192, 178);
+    --callout-summary-color-dark: rgb(108, 192, 178);
+    --callout-tldr-color-dark: rgb(108, 192, 178);
+    --callout-important-color-dark: rgb(108, 192, 178);
+    --callout-success-color-dark: rgb(118, 192, 142);
+    --callout-check-color-dark: rgb(118, 192, 142);
+    --callout-done-color-dark: rgb(118, 192, 142);
+    --callout-warning-color-dark: rgb(224, 168, 102);
+    --callout-caution-color-dark: rgb(224, 168, 102);
+    --callout-attention-color-dark: rgb(224, 168, 102);
+    --callout-question-color-dark: rgb(224, 168, 102);
+    --callout-help-color-dark: rgb(224, 168, 102);
+    --callout-faq-color-dark: rgb(224, 168, 102);
+    --callout-danger-color-dark: rgb(226, 122, 128);
+    --callout-error-color-dark: rgb(226, 122, 128);
+    --callout-bug-color-dark: rgb(226, 122, 128);
+    --callout-failure-color-dark: rgb(226, 122, 128);
+    --callout-fail-color-dark: rgb(226, 122, 128);
+    --callout-missing-color-dark: rgb(226, 122, 128);
+    --callout-example-color-dark: rgb(168, 152, 224);
+    --callout-quote-color-dark: rgb(156, 164, 174);
+    --callout-cite-color-dark: rgb(156, 164, 174);
   }
 }
 
 body {
   margin: 0;
-}
-
-body {
   min-height: 100vh;
   color: var(--color-text);
   background: var(--color-background);
   transition:
-    color 0.5s,
-    background-color 0.5s;
-  line-height: 1.6;
+    color 0.3s ease,
+    background-color 0.3s ease;
+  line-height: 1.7;
   font-family:
-    Inter,
+    'Inter',
     -apple-system,
     BlinkMacSystemFont,
+    'PingFang SC',
+    'Hiragino Sans GB',
     'Segoe UI',
-    Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    'Fira Sans',
-    'Droid Sans',
-    'Helvetica Neue',
     sans-serif;
   font-size: 15px;
   text-rendering: optimizeLegibility;

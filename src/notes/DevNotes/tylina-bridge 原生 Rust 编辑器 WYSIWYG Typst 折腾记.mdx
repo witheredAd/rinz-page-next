@@ -6,26 +6,42 @@ desc: >-
   为了在纯 Rust 原生编辑器里直接所见即所得地写 Typst，抽了一个零 UI 依赖的 tylina-bridge，并一口气接进了 Winc 和 Stencil Tern 两个不同渲染架构的编辑器。
 ---
 
-> [!note] 动机
-> 之前在博客和 Obsidian 里已经全面切到 Typst 写公式和文档了，确实比 LaTeX 一堆反斜杠舒服太多。
->
-> 但每次在原生 Rust 编辑器里写 `.typ` 的时候，要么只能纯看源码、要么开个浏览器/侧边栏分屏预览，总觉得差一口气。看到 [Tylina](https://tylina.github.io/) 基于 `tylina-tinymist --serve` 做的 WYSIWYG 架构之后，就琢磨着能不能把这套能力直接搬进纯 Rust 原生编辑器里——而且最好抽成一层跟 UI 框架无关的桥接层，后面换什么编辑器都能复用。
+<Lead>
 
-于是就有了今天推上去的 [tylina-bridge](https://github.com/witheredAd/tylina-bridge)，以及顺手给两个完全不同渲染路线的 Rust 编辑器（[Winc](https://github.com/witheredAd/Winc/tree/feat/typst-wysiwyg) 和 [Stencil Tern](https://github.com/witheredAd/tern/tree/feat/typst-wysiwyg)）接上的原生 Typst WYSIWYG 视图。
+之前在博客和 Obsidian 里已经全面切到 Typst 写公式和文档了，确实比 LaTeX 一堆反斜杠舒服太多。但每次在原生 Rust 编辑器里写 `.typ` 的时候，要么纯看源码、要么开个侧边栏预览，总差一口气。看到 [Tylina](https://tylina.github.io/) 基于 `tylina-tinymist --serve` 做的 WYSIWYG 架构之后，干脆抽了一层零 UI 依赖的 Rust 桥接库，一口气接进了两款不同渲染路线的编辑器。
+
+</Lead>
+
+<Specs items={[
+  { label: 'Core Crate', value: 'tylina-bridge (Pure Rust)' },
+  { label: 'Safety', value: '#![forbid(unsafe_code)]' },
+  { label: 'Host 1', value: 'Winc · cpui-render (CPU)' },
+  { label: 'Host 2', value: 'Stencil Tern · stencil-gfx (GPU)' },
+]} />
 
 ## 先看效果
 
 ### Winc（`cpui-render` CPU 光栅化 + 无焦点内联源码透镜）
 
-![[tylina-winc-wysiwyg.png]]
+<Figure
+  src="tylina-winc-wysiwyg.png"
+  caption="Winc 里的原生 Typst WYSIWYG 视图：点到指令或公式上方浮出 Focusless Inline Source Lens"
+  wide
+/>
 
 Winc 这边做了 WYSIWYG / Split / Source 三种模式切换。比较舒服的一点是加了个 **Focusless Inline Source Lens**：光标点到行内公式、块级公式或者 `#set` / `#let` 指令上时，直接在对应位置上方浮出源码条（比如图里的 `#set page(margin: 2cm)`），但不会打断当前的编辑焦点，改完直接实时重排。
 
 ### Stencil Tern（`stencil-gfx` GPU 合成）
 
-![[tylina-tern-wysiwyg.png]]
+<Figure
+  src="tylina-tern-wysiwyg.png"
+  caption="Stencil Tern 左侧终端工作区 + 右侧 GPU 合成的原生 Typst WYSIWYG 页面"
+  wide
+/>
 
 Tern 本身是带工作区和终端的 GPU 渲染终端/编辑器，接进去之后左边跑终端或 Coding Agent，右边直接用 GPU 渲染 `demo.typ` 的 WYSIWYG 页面，点上去就能直接打字、插公式、用中文输入法组字，还能随时切回源码视图。
+
+<Divider />
 
 ## `tylina-bridge` 的设计思路
 
@@ -50,12 +66,29 @@ Tern 本身是带工作区和终端的 GPU 渲染终端/编辑器，接进去之
 3. **0 ms 纯 Rust 源码透镜扫描器（`find_source_lens`）**：为了在光标移到公式、行内代码、代码块或顶层 `#let` / `#set` / `#show` / `#import` 指令时立刻弹出源码透镜，直接写了个纯 Rust 词法扫描器，连还没敲完闭合分隔符的半截 `$...` 也能识别，不需要等 sidecar 往返。
 4. **上下文感知换行（`smart_newline`）**：在 Typst 段落、列表、公式和代码块里按回车时，自动补齐对应语法缩进或列表前缀。
 
-> [!note] 写在后面
-> 整个架构其实深受 [Tylina](https://tylina.github.io/) 和 [tinymist](https://github.com/Myriad-Dreamin/tinymist) 的启发——再次感叹 MyriadDreamin 真是 Typst 生态的大神。
->
-> `tylina-bridge` 目前已经以 MIT / Apache-2.0 双协议开源，但注意仓库本身不包含外部 `tylina-tinymist` 二进制，运行时需要本地准备好对应 runtime。
+<Aside label="写在后面">
 
-相关仓库：
-- [tylina-bridge](https://github.com/witheredAd/tylina-bridge)
-- [Winc (`feat/typst-wysiwyg`)](https://github.com/witheredAd/Winc/tree/feat/typst-wysiwyg)
-- [Stencil Tern (`feat/typst-wysiwyg`)](https://github.com/witheredAd/tern/tree/feat/typst-wysiwyg)
+整个架构深受 [Tylina](https://tylina.github.io/) 和 [tinymist](https://github.com/Myriad-Dreamin/tinymist) 启发——再次感叹 MyriadDreamin 真是 Typst 生态的大神。`tylina-bridge` 目前以 MIT / Apache-2.0 双协议开源，仓库本身不包含外部 `tylina-tinymist` 二进制，运行时需要本地准备好对应 runtime。
+
+</Aside>
+
+<Divider />
+
+<RepoCard
+  name="witheredAd/tylina-bridge"
+  url="https://github.com/witheredAd/tylina-bridge"
+  desc="UI-agnostic Rust bridge for native WYSIWYG Typst editing"
+  tag="Rust · MIT/Apache-2.0"
+/>
+<RepoCard
+  name="witheredAd/Winc (feat/typst-wysiwyg)"
+  url="https://github.com/witheredAd/Winc/tree/feat/typst-wysiwyg"
+  desc="Native Typst WYSIWYG + Split + Focusless Source Lens on cpui-render"
+  tag="CPU Blitter"
+/>
+<RepoCard
+  name="witheredAd/tern (feat/typst-wysiwyg)"
+  url="https://github.com/witheredAd/tern/tree/feat/typst-wysiwyg"
+  desc="Native GPU-composited Typst WYSIWYG inside Stencil Tern"
+  tag="GPU · stencil-gfx"
+/>

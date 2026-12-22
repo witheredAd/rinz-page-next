@@ -136,12 +136,16 @@ const titlePadding = computed(() => {
 }
 
 .content {
-  max-width: 1024px;
+  max-width: 760px;
   margin: 0 auto;
   position: relative;
   z-index: 2;
   background-color: var(--color-background);
   min-height: 100vh;
-  padding-top: 2rem;
+  padding: 4rem 1.75rem 6rem;
+
+  @media (max-width: 640px) {
+    padding: 2.5rem 1.25rem 4rem;
+  }
 }
 </style>

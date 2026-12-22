@@ -4,6 +4,7 @@ declare module "virtual:note-config" {
     meta: {
       title?: string,
       desc?: string,
+      date?: string,
       SpecTag?: string,
     }
   }

@@ -16,8 +16,17 @@ import { serverConfig } from '@/config/server';
 <style lang="scss" scoped>
 .footer {
   width: 100%;
-  padding: 30px 0 50px;
-  background: #c2c2c2;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.25rem 1.75rem 3.75rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.78rem;
+  color: var(--wabi-ink-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+
   div {
     width: fit-content;
     margin: 0 auto;

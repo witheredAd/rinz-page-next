@@ -6,10 +6,18 @@ desc: >-
   最近一直在小米平板 6S Pro（sheng）上折腾 UniXNU 跑原生 macOS，陆陆续续给上游提了一堆驱动修补 PR，顺手还写了个 iPadOS 风格的纯用户态多指屏幕键盘 UniKeys。
 ---
 
-> [!note] 背景
-> 苹果一直不肯给 iPad 跑 macOS，结果社区的 [UniXNU](https://github.com/UniXNU/UniXNU) 居然真把 macOS 和 iOS 通过 UEFI 搬到了非苹果 ARM64 平板上，而且主力适配机型正好就是高通 SM8550 的小米平板 6S Pro（代号 `sheng`）。
->
-> 买来试了一圈之后彻底上头，干脆直接下场一起修驱动、补日常能用性，顺带还单独撸了一个触控屏幕键盘 [UniKeys](https://github.com/witheredAd/UniKeys)。~~买平板是为了生产力，结果生产力全花在修平板的 macOS 驱动上了~~
+<Lead>
+
+苹果一直不肯给 iPad 跑 macOS，结果社区的 [UniXNU](https://github.com/UniXNU/UniXNU) 真把 macOS 和 iOS 通过 UEFI 搬到了非苹果 ARM64 平板上，而且主力机型正好是高通 SM8550 的小米平板 6S Pro（`sheng`）。买来试了一圈之后彻底上头，干脆直接下场一起修驱动、补日常能用性，顺带还单独撸了一个纯用户态触控屏幕键盘。~~买平板是为了生产力，结果生产力全花在修平板的 macOS 驱动上了。~~
+
+</Lead>
+
+<Specs items={[
+  { label: 'Device', value: 'Xiaomi Pad 6S Pro (sheng)' },
+  { label: 'SoC', value: 'Qualcomm SM8550 · Adreno 740' },
+  { label: 'Target OS', value: 'macOS 27 (UniXNU UEFI)' },
+  { label: 'Side Project', value: 'UniKeys · AppKit / IOHIDManager' },
+]} />
 
 ## 把 6S Pro 上的 macOS 修到能日常用
 
@@ -40,19 +48,28 @@ desc: >-
 - **AWDL / AirDrop 共存优化**：在 WCN7850 上跑 STA + AWDL 共存的时候，离频切换（ROC）经常错过 AWDL 时间槽开头。在 [Ath12kWifi#25](https://github.com/UniXNU/Ath12kWifi/pull/25) 和 [UniXNU-sheng#262](https://github.com/UniXNU/UniXNU-sheng/pull/262) 里加了 ROC 切换延迟的 EMA 估计与提前预发，处理了跨 5GHz 信道的 HWDP beacon 共存，并暴露了 `kern.unixnu_awdl_dp_mode` sysctl 方便调试。
 - **QcomIris AV1 / VideoToolbox 硬解**：在 [QcomIris#4](https://github.com/UniXNU/QcomIris/pull/4) 里修掉了线性 NV12/P010 输出误下发 `HFI_PROP_UBWC_STRIDE_SCANLINE` 的问题，保留了 AV1 TD 顺序，并修了 macOS 27 `VtHost` 下 `IOSurface` 释放的坑。
 
+<Divider />
+
 ## UniKeys：脱离磁吸键盘之后的最后一块拼图
 
 驱动修得七七八八之后，很快遇到一个很现实的问题：把磁吸键盘摘下来拿平板纯触控用的时候，macOS 自带的辅助功能键盘实在太难用了——单点、没多指、没候选词、还会抢焦点。
 
 既然苹果不做触控屏 macOS，那就自己写一个。这就是 [UniKeys](https://github.com/witheredAd/UniKeys)：一个 **100% 纯用户态、原生 AppKit / CoreGraphics** 写的 iPadOS 风格多指屏幕键盘，不依赖任何 kext，也不用关 SIP。
 
-![[unixnu-unikeys-candidates-dark.png]]
+<Figure
+  src="unixnu-unikeys-candidates-dark.png"
+  caption="深色模式下通过 AXObserver 事件驱动拉取的实时中文 IME 候选词栏"
+  wide
+/>
 
-上面这张是深色模式下带着实时中文输入法候选词栏的样子，下面是常规工具栏的深色 / 浅色外观：
-
-![[unixnu-unikeys-dark.png]]
-
-![[unixnu-unikeys-light.png]]
+<Compare
+  left="unixnu-unikeys-dark.png"
+  right="unixnu-unikeys-light.png"
+  leftLabel="Dark Mode"
+  rightLabel="Light Mode"
+  caption="自适应系统浅色 / 深色外观的 5 行 iPad Pro 键位与顶部快捷栏"
+  wide
+/>
 
 ### 几个实现起来比较有意思的点
 
@@ -61,10 +78,35 @@ desc: >-
 3. **iPadOS 交互手感**：做了完整的 5 行 iPad Pro 键位、顶部快捷栏（`Esc` / 撤销 / 重做 / 剪切 / 复制 / 粘贴 / 全选）、下滑按键输入右上角次级符号，还有长按空格变触控板移光标。
 4. **真物理 `Fn` 键与不抢焦点浮窗**：左下角 `🌐 fn` 键发的是真正的 `kVK_Function` + `kCGEventFlagMaskSecondaryFn`（绑定 `Fn` 呼出的语音输入或启动器都能正常认），切换输入法则单独放在右上角的 `🌐` 胶囊上。整个窗口用 Non-activating `NSPanel` 做，打字时不会抢走当前 App 的焦点，并且通过 `AXObserver` 监听输入框焦点自动弹出、点空白处或插上物理键盘时自动收起。
 
-> [!warning] 本地编译的小提醒
-> UniKeys 本地 `make` 出来的是 ad-hoc 签名，每次重新编译 CDHash 都会变。在「系统设置 → 隐私与安全性 → 辅助功能」里光开关重拨是刷新不了签名记录的，得点 `-` 删掉再重新 `+` 添加，或者直接跑一条 `tccutil reset Accessibility org.unixnu.unikeys`。
+<Aside label="本地编译提醒">
 
-相关仓库：
-- [UniKeys](https://github.com/witheredAd/UniKeys)
-- [UniXNU](https://github.com/UniXNU/UniXNU) / [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng)
-- [Ath12kWifi](https://github.com/UniXNU/Ath12kWifi) / [QcomIris](https://github.com/UniXNU/QcomIris)
+UniKeys 本地 `make` 出来的是 ad-hoc 签名，每次重新编译 CDHash 都会变。在「系统设置 → 隐私与安全性 → 辅助功能」里光重拨开关刷新不了签名记录，得点 `-` 删掉再重新 `+` 添加，或者直接跑 `tccutil reset Accessibility org.unixnu.unikeys`。
+
+</Aside>
+
+<Divider />
+
+<RepoCard
+  name="witheredAd/UniKeys"
+  url="https://github.com/witheredAd/UniKeys"
+  desc="Native iPadOS-style multi-touch on-screen keyboard for UniXNU macOS tablets"
+  tag="Obj-C++ · AppKit"
+/>
+<RepoCard
+  name="UniXNU/UniXNU-sheng"
+  url="https://github.com/UniXNU/UniXNU-sheng"
+  desc="UniXNU device support for Xiaomi Pad 6S Pro (sheng, SM8550)"
+  tag="UEFI · XNU"
+/>
+<RepoCard
+  name="UniXNU/Ath12kWifi"
+  url="https://github.com/UniXNU/Ath12kWifi"
+  desc="WCN7850 Wi-Fi / 802.1X / AWDL driver for UniXNU"
+  tag="Driver · Wi-Fi"
+/>
+<RepoCard
+  name="UniXNU/QcomIris"
+  url="https://github.com/UniXNU/QcomIris"
+  desc="Qualcomm SM8550 Iris video codec & VideoToolbox driver"
+  tag="AV1 · VideoToolbox"
+/>

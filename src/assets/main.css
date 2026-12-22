@@ -1,5 +1,10 @@
 @import './base.css';
 
+::selection {
+  background-color: rgba(110, 150, 188, 0.22);
+  color: inherit;
+}
+
 #app {
   font-weight: normal;
   display: flex;
@@ -12,45 +17,100 @@
   padding-top: 52.5px;
 }
 
+/* --- Paco 式克制下划线链接（融入墨色，悬停清晰加深） --- */
 a {
-  text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
+  color: var(--wabi-link);
+  text-decoration: underline;
+  text-decoration-color: var(--wabi-link-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3.5px;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
 }
 
 @media (hover: hover) {
   a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
+    color: var(--wabi-link-hover);
+    text-decoration-color: currentColor;
   }
 }
 
+/* --- 文学斜体衬线引用块（极轻无框） --- */
 blockquote {
-  border-left: 4px solid hsla(160, 100%, 37%, 1);
-  padding-left: 1em;
-  margin: 0;
-  color: hsla(160, 20%, 40%, 0.8);  /* use slightly green grey instead of gray */
+  border-left: 1.5px solid var(--wabi-blockquote-border);
+  padding: 0.15rem 0 0.15rem 1.25rem;
+  margin: 1.75rem 0;
+  font-family: var(--wabi-serif);
+  font-style: italic;
+  color: var(--vt-c-text-light-2);
 }
 
-/* only modify inline code */
+blockquote > :first-child {
+  margin-top: 0;
+}
+
+blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  blockquote {
+    color: var(--vt-c-text-dark-2);
+  }
+}
+
+/* --- 无硬框柔雾代码块与行内代码 --- */
 code {
-  background-color: hsla(0, 0%, 74%, 0.1);
-  padding: 0.3em;
-  margin: 0;
+  font-family: var(--wabi-mono);
+  font-size: 0.855em;
+  background-color: var(--wabi-code-bg);
+  padding: 0.14em 0.42em;
+  margin: 0 0.08em;
   border-radius: 4px;
-}
-
-/* for code blocks */
-pre code {
-  background-color: transparent;
-  padding: 0;
-  overflow-x: auto;
+  color: var(--wabi-code-ink);
 }
 
 pre {
-  background-color: hsla(0, 0%, 74%, 0.1);
-  padding: 1em;
-  margin: 0;
+  background-color: var(--color-background-soft);
+  border: none;
+  padding: 1.15rem 1.35rem;
+  margin: 1.6rem 0;
   border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.845rem;
+  line-height: 1.72;
+}
+
+pre code {
+  background-color: transparent;
+  padding: 0;
+  margin: 0;
+  font-size: inherit;
+  color: var(--color-heading);
+  overflow-x: auto;
+}
+
+/* --- 数学公式（MathML / Typst）：纯黑/纯白高对比 + 清晰笔画 --- */
+math,
+.mathyml-inline-span,
+.mathyml-block-center {
+  color: var(--wabi-math-ink);
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+
+math {
+  font-size: 1.07em;
+}
+
+math[display='block'],
+.mathyml-block-center math {
+  font-size: 1.12em;
+}
+
+.mathyml-block-center {
+  margin: 1.35rem 0;
   overflow-x: auto;
 }
 
@@ -60,5 +120,82 @@ img {
 }
 
 mark {
-  background-color: hsla(129, 82%, 36%, 0.5);
+  background-color: var(--wabi-mark);
+  color: var(--color-heading);
+  padding: 0.06em 0.28em;
+  border-radius: 3px;
+}
+
+del {
+  opacity: 0.52;
+  text-decoration-color: var(--wabi-ink-muted);
+}
+
+hr {
+  border: none;
+  height: 1px;
+  background: var(--color-border);
+  margin: 2.75rem 0;
+}
+
+/* --- 无硬框柔雾 Callout：零四周边框、零生硬粗线、纯靠极淡色晕与清晰眉标 --- */
+.callout {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 1.75rem 0;
+  padding: 1.1rem 1.35rem;
+  border: none;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--rc-color-light, #64748b) 5.5%, var(--color-background-soft));
+  mix-blend-mode: normal;
+  line-height: 1.85;
+}
+
+.callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+  color: var(--rc-color-light, var(--color-heading));
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+
+.callout-title-text {
+  font-weight: 500;
+}
+
+.callout-title-icon svg {
+  width: 15px;
+  height: 15px;
+  opacity: 0.9;
+}
+
+/* 正文与数学公式保持满对比度主墨色 */
+.callout-content {
+  color: var(--color-heading);
+  font-size: 0.94rem;
+}
+
+.callout-content > :first-child {
+  margin-top: 0;
+}
+
+.callout-content > :last-child {
+  margin-bottom: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .callout {
+    background-color: color-mix(in srgb, var(--rc-color-dark, #94a3b8) 8.5%, var(--color-background-soft));
+    mix-blend-mode: normal;
+  }
+
+  .callout-title {
+    color: var(--rc-color-dark, var(--color-heading));
+  }
+
+  .callout-content {
+    color: var(--vt-c-text-dark-1);
+  }
 }
