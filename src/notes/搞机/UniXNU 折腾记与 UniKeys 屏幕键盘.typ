@@ -1,14 +1,14 @@
 #import "/src/typst/blog.typ": *
 
 #show: post.with(
-  title: "UniXNU 折腾记与 UniKeys 屏幕键盘",
+  title: "借助AI，我参与了3k+star项目的贡献",
   tag: "搞机",
   date: "2026/12/21",
   desc: "最近一直在小米平板 6S Pro（sheng）上折腾 UniXNU 跑原生 macOS，陆陆续续给上游提了一堆驱动修补 PR，顺手还写了个 iPadOS 风格的纯用户态多指屏幕键盘 UniKeys。",
 )
 
 #lead[
-  苹果一直不肯给 iPad 跑 macOS，结果社区的 #link("https://github.com/UniXNU/UniXNU")[UniXNU] 真把 macOS 和 iOS 通过 UEFI 搬到了非苹果 ARM64 平板上，而且主力机型正好是高通 SM8550 的小米平板 6S Pro（`sheng`）。买来试了一圈之后彻底上头，干脆直接下场一起修驱动、补日常能用性，顺带还单独撸了一个纯用户态触控屏幕键盘。#strike[买平板是为了生产力，结果生产力全花在修平板的 macOS 驱动上了。]
+  
 ]
 
 #specs(
@@ -17,6 +17,18 @@
   Target: "macOS 27 (UniXNU UEFI)",
   SideProject: "UniKeys · AppKit / IOHIDManager",
 )
+
+不太记得最初是从哪里看到UniXNU的了，我有拖延的毛病，所以经常会寄希望于创造一些工具来减轻自己的行动门槛。大约是在水月友希的ACE声库公测时，我有一次在床上使用MacBook Air进行扒谱和调参。用着触摸板反复画着粗糙的参数的我，当时十分想要一个能在屏幕上画参的笔。然而千呼万唤始出来，苹果发布了MacBook PROLED XDR，居然仍然不支持笔（#strike[当然，点立起来的屏幕已经够累了，在屏幕上用笔更是灾难]），这下便样衰了！
+
+10月底，我了解到 #link("https://github.com/UniXNU/UniXNU")[UniXNU] 项目，通过修补苹果放出的部分 XNU 内核源码，将 iPadOS 移植到其他arm设备上。项目发起不久，已经有超过十几款正在推进中的设备仓库，而macOS也有一个仓库正在推进。我想这下好了，要是我也搞一台这些设备，然后刷入macOS，不就可以用ACE，在屏幕上画参了吗？
+
+由于项目的发起者 sharky(#link("https://github.com/rponeawa")[\@rponeawa]) 使用的是 Xiaomi Pad 6S Pro，且官网唯一正在推进中的 macOS 仓库也是这台平板，我便购入了一台。
+
+// #fig("")[闲鱼订单界面。12+256 的一台小米 Pad 6sPro，当时成交价在1k6～2k左右]
+
+彼时大家使用的LLM还是6 Astra、opus5.5，DeepSeek 1017 也刚发布不久，由于其便宜、快速，于是成为了我的主力模型。
+
+// 正东是飞梦的老前辈，在他的帮助下，我得以和浪隐波风一起组织起星韵一专的制作。我们也合作了两首词曲。在二专结束后，正东找到我，希望能合作创作他正在制作的独游OP。我固然十分欣喜，然而却一直担忧自己的创作力不足，两年间有写过几版初稿，却总是不满意。
 
 = 把 6S Pro 上的 macOS 修到能日常用
 
@@ -77,8 +89,8 @@
 + *iPadOS 交互手感*：做了完整的 5 行 iPad Pro 键位、顶部快捷栏（`Esc` / 撤销 / 重做 / 剪切 / 复制 / 粘贴 / 全选）、下滑按键输入右上角次级符号，还有长按空格变触控板移光标。
 + *真物理 `Fn` 键与不抢焦点浮窗*：左下角 `🌐 fn` 键发的是真正的 `kVK_Function` + `kCGEventFlagMaskSecondaryFn`（绑定 `Fn` 呼出的语音输入或启动器都能正常认），切换输入法则单独放在右上角的 `🌐` 胶囊上。整个窗口用 Non-activating `NSPanel` 做，打字时不会抢走当前 App 的焦点，并且通过 `AXObserver` 监听输入框焦点自动弹出、点空白处或插上物理键盘时自动收起。
 
-#aside("本地编译提醒")[
-  UniKeys 本地 `make` 出来的是 ad-hoc 签名，每次重新编译 CDHash 都会变。在「系统设置 → 隐私与安全性 → 辅助功能」里光重拨开关刷新不了签名记录，得点 `-` 删掉再重新 `+` 添加，或者直接跑 `tccutil reset Accessibility org.unixnu.unikeys`。
+#aside("写在后面")[
+  本页面原先由 Gemini 4 Neon撰写，它写成了技术要点分享。然而现在人们不再需要搜索博客来寻找解决方案，博客的意义当然也就不再是分享技术了。#strike[我再也不要让 AI 写博客了]
 ]
 
 #divider()
