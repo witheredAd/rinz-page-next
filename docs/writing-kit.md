@@ -52,9 +52,17 @@
 - **`#post(title, tag, date, desc, published: true)`**：文章元信息注册（`<post-meta>`）+ HTML 模式自动启用 MathML 公式与 `<del>` 删除线；本地预览时自动应用干净的纸面排版。
 - **`#lead[...]`**：文学斜体衬线导语 / 题记。
 - **`#specs(Key: "Value", ...)`**：极客参数 / 规格速览条（命名参数直接写，无需 JSON 数组）。
-- **`#fig(src, caption: none, alt: none, wide: false)`**：装裱级单图；相对路径自动映射到 `public/images/`，网页走 `/images/...`，本地 Winc/Tern 预览走 `/public/images/...`；`wide: true` 在桌面端左右微破正文栏宽。
-- **`#compare(left, right, left-label: none, right-label: none, caption: none, wide: false)`**：双图并排对比（深浅模式、前后对比）。
-- **`#gallery(cols: 2, caption: none, wide: false, ("a.png", "图一"), ("b.png", "图二"))`**：2 列或 3 列响应式画廊。
+- **`#fig(src, caption: none, width: auto, height: auto, wide: false, alt: none)`**：装裱级单图，同时支持 `#fig("demo.png", width: 55%)[图注]` 位置图注写法；相对路径自动映射到 `public/images/`；支持 `width: 55%` / `320pt` / `"400px"` 等比缩放（本地 Winc 预览内容栏宽已精确对齐线上 `700px = 525pt`，缩放比例 1:1 一致）；`wide: true` 在本地与线上均左右各扩 `45pt / 60px`。
+  - 原生 `#image("/public/images/foo.png", width: 55%)` 与 `#figure(image(..., width: 55%), caption: [...])` 同样会自动保留缩放尺寸与居中装裱。
+- **`#cols(columns: auto, gap: 10pt, wide: false, caption: none, valign: top, ..items)`**：通用多栏布局原语，可自由组合多个 `#fig`、原生 `#image` / `#figure` 或图文混排（2 项默认双栏，3 项默认三栏，4 项默认 2×2）：
+  ```typst
+  #cols(wide: true, caption: [深浅对比])[
+    #fig("unixnu-unikeys-dark.png", caption: [Dark Mode])
+  ][
+    #fig("unixnu-unikeys-light.png", caption: [Light Mode])
+  ]
+  ```
+- **`#compare(...)` / `#gallery(...)`**：基于 `#cols` + `#fig` 封装的快捷别名，同样支持 `width` 与 `wide`。
 - **`#aside("注")[...]` / `#aside[...]`**：轻量书页旁注（无硬框、极细左线）。
 - **`#callout("warning", title: "安全说明")[...]`**：无硬框柔雾 Callout（`note` / `tip` / `warning` / `danger` / `example`）。
 - **`#repo(name, url: none, desc: none, tag: none)`**：极简 GitHub 项目名片（省略 `url` 时自动拼 `https://github.com/<name>`）。

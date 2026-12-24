@@ -24,7 +24,10 @@
 
 由于项目的发起者 sharky(#link("https://github.com/rponeawa")[\@rponeawa]) 使用的是 Xiaomi Pad 6S Pro，且官网唯一正在推进中的 macOS 仓库也是这台平板，我便购入了一台。
 
-// #fig("")[闲鱼订单界面。12+256 的一台小米 Pad 6sPro，当时成交价在1k6～2k左右]
+#fig(
+  "Screenshot_2026-12-23-18-00-31-767_com.taobao.id.png",
+  width: 50%,
+)[闲鱼订单界面。12+256 的一台小米 Pad 6sPro，当时成交价在1k6～2k左右]
 
 彼时大家使用的LLM还是6 Astra、opus5.5，DeepSeek 1017 也刚发布不久，由于其便宜、快速，于是成为了我的主力模型。
 
