@@ -4,18 +4,18 @@
   title: "借助AI，我参与了3k+star项目的贡献",
   tag: "搞机",
   date: "2026/12/21",
-  desc: "最近一直在小米平板 6S Pro（sheng）上折腾 UniXNU 跑原生 macOS，陆陆续续给上游提了一堆驱动修补 PR，顺手还写了个 iPadOS 风格的纯用户态多指屏幕键盘 UniKeys。",
+  desc: "与 UniXNU 结缘的这些天里，我看清了很多模型。",
 )
 
 #lead[
-  
+  与 UniXNU 结缘的这些天里，我看清了很多模型。
 ]
 
 #specs(
-  Device: "Xiaomi Pad 6S Pro (sheng)",
-  SoC: "Qualcomm SM8550 · Adreno 740",
-  Target: "macOS 27 (UniXNU UEFI)",
-  SideProject: "UniKeys · AppKit / IOHIDManager",
+  Feeling: [阴转棉花糖],
+  Temperature: "19 -> -10 C",
+  Date: "Oct - Dec / 26",
+  About: "UniXNU / AI",
 )
 
 不太记得最初是从哪里看到UniXNU的了，我有拖延的毛病，所以经常会寄希望于创造一些工具来减轻自己的行动门槛。大约是在水月友希的ACE声库公测时，我有一次在床上使用MacBook Air进行扒谱和调参。用着触摸板反复画着粗糙的参数的我，当时十分想要一个能在屏幕上画参的笔。然而千呼万唤始出来，苹果发布了MacBook PROLED XDR，居然仍然不支持笔（#strike[当然，点立起来的屏幕已经够累了，在屏幕上用笔更是灾难]），这下便样衰了！
@@ -29,7 +29,13 @@
   width: 50%,
 )[闲鱼订单界面。12+256 的一台小米 Pad 6sPro，当时成交价在1k6～2k左右]
 
-彼时大家使用的LLM还是6 Astra、opus5.5，DeepSeek 1017 也刚发布不久，由于其便宜、快速，于是成为了我的主力模型。
+彼时大家使用的LLM还是6 Astra、opus5.5，DeepSeek 1017 也刚发布不久，由于其便宜、快速，于是成为了我的主力模型。当时我也刚参与实习，主要任务是每天拿着驾驶数据去打标，设计自动化LLM标注管线。DeepSeek 1017的代码编写能力，当时看来已经非常可用，在需求明确的情况下，能够实现一个神经网络结构或3D渲染器，也能够进行简单的3D建模。所以当时我几乎认为，开源社区已经解决了Agentic LLM 的问题，DS已经足够使用了。
+  
+我不会想到的是，在UniXNU上使用DS的实践，狠狠地打了我的脸。11月3日，我收到了我的小米平板，于是便开始clone仓库，进行Bootloader的解锁和macOS的刷写。
+
+= UniXNU 的组织架构
+
+UniXNU是以BSD协议开源的仓库。准确地来说，它是一个Arm通用的UEFI Bootloader+Darwin内核实现，通过将苹果放出的部分XNU源码进行补全，以及针对各设备进行驱动编写，使得基于Darwin（XNU）内核的iOS与macOS得以运行。
 
 // 正东是飞梦的老前辈，在他的帮助下，我得以和浪隐波风一起组织起星韵一专的制作。我们也合作了两首词曲。在二专结束后，正东找到我，希望能合作创作他正在制作的独游OP。我固然十分欣喜，然而却一直担忧自己的创作力不足，两年间有写过几版初稿，却总是不满意。
 
@@ -93,7 +99,7 @@
 + *真物理 `Fn` 键与不抢焦点浮窗*：左下角 `🌐 fn` 键发的是真正的 `kVK_Function` + `kCGEventFlagMaskSecondaryFn`（绑定 `Fn` 呼出的语音输入或启动器都能正常认），切换输入法则单独放在右上角的 `🌐` 胶囊上。整个窗口用 Non-activating `NSPanel` 做，打字时不会抢走当前 App 的焦点，并且通过 `AXObserver` 监听输入框焦点自动弹出、点空白处或插上物理键盘时自动收起。
 
 #aside("写在后面")[
-  本页面原先由 Gemini 4 Neon撰写，它写成了技术要点分享。然而现在人们不再需要搜索博客来寻找解决方案，博客的意义当然也就不再是分享技术了。#strike[我再也不要让 AI 写博客了]
+  本页面原先由 Gemini 4 Neon 撰写，它写成了解决方案分享。然而现在找解决方案我为什么不去找 Neon 呢？从此，博客的意义再也不是分享技术了，#strike[我再也不要让 AI 写博客了]
 ]
 
 #divider()
